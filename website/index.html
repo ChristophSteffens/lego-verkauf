@@ -410,6 +410,10 @@ function start3D() {
     rueck = mat('#fff', {roughness:.9, envMapIntensity:.3});
     add(new T.PlaneGeometry(U + 20, 4000), rueck, 0, y0 - 1996, -9.2).castShadow = false;
     filtere(); faerbe(1); schreibe(!erste); erste = false; wecke();
+    requestAnimationFrame(() => { // Textabstand so, dass er rechts von der Lupe beginnt
+      const l = $('lupe').getBoundingClientRect(), s = suche.getBoundingClientRect();
+      suche.style.paddingLeft = (l.right - s.left + 12) + 'px';
+    });
   }
 
   // Kopf und leere Steine in die Themenfarbe überblenden
