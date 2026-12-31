@@ -29,8 +29,8 @@ def lade(url, bild=False):
             time.sleep(2 ** versuch)
 
 
-def auf_website(zeile):
-    return zeile[13].strip().upper() != "TRUE" and "zertifiziert" in zeile[14].lower()
+def auf_website(zeile):  # Spalte M (EBAY) = TRUE und Spalte N (Verkauft) = FALSE
+    return zeile[12].strip().upper() == "TRUE" and zeile[13].strip().upper() == "FALSE"
 
 
 def gehoert_zu(datei, nr):
@@ -137,9 +137,10 @@ def main():
 
 
 def selbsttest():
-    z = lambda n, o: [""] * 13 + [n, o]
-    assert auf_website(z("FALSE", "ZERTIFIZIERT R2-Q2 fehlt")) and auf_website(z("", "zertifiziert"))
-    assert not auf_website(z("TRUE", "ZERTIFIZIERT")) and not auf_website(z("FALSE", ""))
+    z = lambda m, n, o: [""] * 12 + [m, n, o]
+    assert auf_website(z("TRUE", "FALSE", "")) and auf_website(z("true", "false", "Hinweis"))
+    assert not auf_website(z("FALSE", "FALSE", "ZERTIFIZIERT")) and not auf_website(z("TRUE", "TRUE", ""))
+    assert not auf_website(z("TRUE", "", "ZERTIFIZIERT"))
     assert gehoert_zu("7915 (2).jpg", "7915") and gehoert_zu("7915.jpg", "7915") and not gehoert_zu("79150.jpg", "7915")
     assert preis("  99,95 € ") == "99,95"
     assert ohne_exif(b"\xff\xd8\xff\xe1\0\x04GP\xff\xdb\0\x03Q\xff\xdaBild") == b"\xff\xd8\xff\xdb\0\x03Q\xff\xdaBild"
