@@ -29,7 +29,7 @@ body{margin:0;font-family:Outfit,system-ui,sans-serif}
 #suche::placeholder{color:var(--b);opacity:.75}
 #lupe{width:0;height:0;position:absolute;left:0;top:0;color:var(--b);pointer-events:none;line-height:0}
 #anzahl{display:grid;place-items:center end;position:absolute;left:0;top:0;margin:0;font-size:16px;line-height:1.2;font-weight:500;color:var(--b);text-align:right;pointer-events:none}
-.fuss{position:absolute;bottom:14px;left:22px;right:22px;margin:0;font-size:13px;font-weight:500;color:#fff}
+.fuss{position:absolute;bottom:14px;left:22px;right:22px;margin:0;font-size:13px;font-weight:500;color:#fff}.fuss a{color:#fff;text-decoration:underline}
 #wand.sm #suche{font-size:18px;padding:0 90px 0 44px}
 #wand.sm #anzahl,#wand.sm .kopf p{font-size:14px}
 #wand.sm .kopf h1{font-size:21px}
@@ -73,7 +73,7 @@ button.knopf{cursor:pointer}
     <span id="lupe" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/></svg></span>
     <p id="anzahl" aria-live="polite"></p>
     <div id="knoepfe"></div>
-    <p class="fuss">Privatverkauf. Kein offizielles Angebot der LEGO Gruppe.</p>
+    <p class="fuss">Privatverkauf. Kein offizielles Angebot der LEGO Gruppe. · <a href="https://github.com/ChristophSteffens/lego-verkauf/actions/workflows/pages.yml">Aktualisieren</a></p>
   </main></div>
 </div>
 
@@ -125,7 +125,7 @@ const THEMEN = [['Alle','y','k','r','w'],
   ...vorhanden.filter(n => !LOOKS[n]).map(n => [n,'g','k','k','w'])];
 for (const s of sets) s.th = THEMEN.findIndex(t => t[0] === s.thema);
 const mehrzahl = n => n + (n === 1 ? ' Set' : ' Sets');
-$('unter').textContent = sets.length ? sets.length + ' gebrauchte Lego-Sets aus Privatbesitz' : 'sets.js fehlt. Bitte zuerst „python build.py“ ausführen.';
+$('unter').textContent = sets.length ? sets.length + ' gebrauchte Lego-Sets aus Privatbesitz' + (typeof STAND !== 'undefined' ? ' · Stand ' + STAND + ' Uhr' : '') : 'sets.js fehlt. Bitte zuerst „python build.py“ ausführen.';
 
 function zeigeDetail(s) {
   const t = THEMEN[s.th], g = $('detail'), fotos = s.bilder;

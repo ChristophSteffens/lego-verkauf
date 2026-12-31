@@ -1,5 +1,6 @@
 """Holt Sets aus der Google-Tabelle und Fotos aus Google Drive.  Aufruf: python build.py"""
 import base64, csv, hashlib, html, io, json, os, re, sys, time, urllib.request
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
 def quellen():  # IDs kommen aus GitHub-Secrets oder lokal aus local_config.json (nicht im Code)
@@ -120,8 +121,13 @@ def main():
     assert all(os.path.getsize(os.path.join(HIER, b)) for s in sets for b in s["bilder"])
 
     ziel = os.path.join(HIER, "sets.js")
+    try:
+        from zoneinfo import ZoneInfo
+        jetzt = datetime.now(ZoneInfo("Europe/Berlin"))
+    except Exception:  # Windows ohne Zeitzonendaten
+        jetzt = datetime.now(timezone.utc)
     with open(ziel + ".part", "w", encoding="utf-8") as f:
-        f.write("const SETS=" + json.dumps(sets, ensure_ascii=False, indent=0) + ";\n")
+        f.write("const STAND=" + json.dumps(jetzt.strftime("%d.%m.%Y, %H:%M")) + ";\nconst SETS=" + json.dumps(sets, ensure_ascii=False, indent=0) + ";\n")
     os.replace(ziel + ".part", ziel)
     for s in sets:
         fehlt = [t for t, leer in (("VK-Preis", not s["vk"]), ("Fotos", not s["bilder"])) if leer]
