@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gebrauchte Lego-Sets zu verkaufen</title>
+<style>
+@font-face{font-family:Outfit;font-weight:400;src:url(lib/outfit-400.ttf)}
+@font-face{font-family:Outfit;font-weight:500;src:url(lib/outfit-500.ttf)}
+@font-face{font-family:Unbounded;font-weight:800;src:url(lib/unbounded-800.ttf)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Outfit,system-ui,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#wand{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#ffc400;--i:#17191e;--b:#ffc400;--w:#ffc400}
+#wand canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wand::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 95% at 38% 22%,transparent 55%,rgba(0,0,0,.15))}
+#rolle{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none}
+#seite{position:relative;color:var(--i)}
+.dunst{position:absolute;inset:0 0 auto;height:135px;opacity:.94;background:linear-gradient(var(--w) 35%,transparent);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.kopf{position:absolute;left:22px;top:18px;right:22px;line-height:1.1}
+.kopf h1{margin:0;font:800 27px/1.1 Unbounded,sans-serif;letter-spacing:-.02em}
+.kopf p{margin:6px 0 0;font-size:15px;font-weight:500}
+#wand button{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;color:transparent;font-size:12px;overflow:hidden;cursor:pointer;border-radius:6px}
+#wand button:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #17191e}
+#suche{position:absolute;left:0;top:0;margin:0;border:0;background:none;outline:0;color:var(--b);font:500 22px Outfit,sans-serif;padding:0 150px 0 50px;border-radius:6px}
+#suche:focus-visible{box-shadow:inset 0 0 0 3px var(--b)}
+#suche::placeholder{color:var(--b);opacity:.75}
+#lupe{width:0;height:0;position:absolute;left:0;top:0;color:var(--b);pointer-events:none;line-height:0}
+#anzahl{display:grid;place-items:center end;position:absolute;left:0;top:0;margin:0;font-size:16px;line-height:1.2;font-weight:500;color:var(--b);text-align:right;pointer-events:none}
+.fuss{position:absolute;bottom:14px;left:22px;right:22px;margin:0;font-size:13px;font-weight:500;color:#fff}
+#wand.sm #suche{font-size:18px;padding:0 90px 0 44px}
+#wand.sm #anzahl,#wand.sm .kopf p{font-size:14px}
+#wand.sm .kopf h1{font-size:21px}
+
+#liste{max-width:800px;margin:auto;padding:24px}
+#liste button{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:6px;font:500 17px Outfit,sans-serif;text-align:left;cursor:pointer}
+
+#detail{outline:0;border:0;padding:0;margin:auto;width:min(960px,calc(100vw - 24px));max-width:none;max-height:none;background:none;overflow:visible;color:var(--t)}
+#detail::backdrop{background:rgba(10,12,16,.72)}
+.noppen{height:16px;margin:0 14px;background:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,.05) 45%,rgba(0,0,0,.22)) 0 0/56px 100%,var(--c);-webkit-mask:linear-gradient(90deg,transparent 10px,#000 10px 46px,transparent 46px) 0 0/56px 100%;mask:linear-gradient(90deg,transparent 10px,#000 10px 46px,transparent 46px) 0 0/56px 100%}
+.stein{background:var(--c);border-radius:8px;padding:22px;max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow:auto;box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -8px 0 rgba(0,0,0,.2),0 24px 60px rgba(0,0,0,.5);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
+.foto{position:relative;background:#fff;border-radius:6px;padding:8px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.foto>img{display:block;width:100%;height:min(54vh,480px);object-fit:contain;background:#eee;border-radius:3px}
+#zaehler{position:absolute;right:16px;top:16px;background:#17191e;color:#fff;font-size:14px;padding:4px 10px;border-radius:4px}
+#ohne{margin:0;padding:90px 20px;text-align:center;color:#17191e}
+#leiste{scrollbar-width:thin;scrollbar-color:var(--t) transparent;display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding:4px}
+#leiste button{flex:none;width:64px;height:64px;padding:3px;border:0;border-radius:5px;background:#fff;cursor:pointer;opacity:.75}
+#leiste button[aria-current=true]{opacity:1;outline:3px solid var(--t)}
+#leiste img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+.text{display:flex;flex-direction:column;align-items:flex-start}
+.text p{margin:8px 0 0;font-size:16px}
+#d-nr{font:800 clamp(34px,5vw,54px)/1 Unbounded,sans-serif;letter-spacing:-.03em;margin:4px 0 12px}
+#d-name{font-size:22px;line-height:1.25;font-weight:500;margin:0}
+.knopf{display:inline-flex;align-items:center;font:500 18px Outfit,sans-serif;text-decoration:none;border:0;border-radius:6px;padding:14px 20px;min-height:48px;background:var(--p);color:var(--pt);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -5px 0 rgba(0,0,0,.22)}
+button.knopf{cursor:pointer}
+#d-preis{font:800 26px/1 Unbounded,sans-serif;margin:22px 0 12px}
+#blaettern{display:flex;gap:10px;margin-top:auto;padding-top:20px}
+#zu{margin-top:12px}
+.knopf:focus-visible,#leiste button:focus-visible{outline:3px solid var(--t);outline-offset:3px}
+@media(max-width:640px){.stein{grid-template-columns:minmax(0,1fr);padding:14px;gap:16px}.stein{max-height:calc(100vh - 136px);max-height:calc(100dvh - 136px)}#zu{position:absolute;right:0;bottom:-56px;margin:0}.foto>img{height:38vh}}
+</style>
+</head>
+<body>
+<div id="wand">
+  <canvas id="bild" aria-hidden="true"></canvas>
+  <div id="rolle"><main id="seite">
+    <div class="dunst"></div>
+    <div class="kopf"><h1>Zerlegt, geprüft, fotografiert.</h1><p id="unter"></p></div>
+    <label for="suche" class="sr">Set-Nummer suchen</label>
+    <input id="suche" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Set-Nummer suchen">
+    <span id="lupe" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 21 21"/></svg></span>
+    <p id="anzahl" aria-live="polite"></p>
+    <div id="knoepfe"></div>
+    <p class="fuss">Privatverkauf. Kein offizielles Angebot der LEGO Gruppe.</p>
+  </main></div>
+</div>
+
+<main id="liste" hidden></main>
+
+<dialog id="detail" autofocus aria-labelledby="d-name">
+  <div class="noppen"></div>
+  <div class="stein">
+    <div>
+      <div class="foto"><img id="gross" alt=""><p id="ohne">Fotos folgen</p><span id="zaehler"></span></div>
+      <div id="leiste"></div>
+    </div>
+    <div class="text">
+      <span id="d-thema"></span><div id="d-nr"></div><h2 id="d-name"></h2>
+      <p id="d-op">Originalpreis <s></s></p><p id="d-zustand"></p><p id="d-anleitung"></p><p id="d-hinweis"></p>
+      <div id="d-preis" class="knopf"></div>
+      <a id="anfragen" class="knopf" target="_blank" rel="noopener" hidden>Anfragen</a>
+      <div id="blaettern"><button type="button" class="knopf" id="zurueck" aria-label="Vorheriges Foto">←</button><button type="button" class="knopf" id="vor" aria-label="Nächstes Foto">→</button></div>
+      <button type="button" class="knopf" id="zu">Schließen</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="lib/three.min.js"></script>
+<script src="sets.js"></script>
+<script>
+// Link zu deinem Kleinanzeigen- oder eBay-Profil. Solange leer, bleibt „Anfragen“ ausgeblendet.
+const KONTAKT_URL = '';
+
+const $ = id => document.getElementById(id);
+const FARBE = {k:'#17191e',w:'#ffffff',g:'#9ea3a8',d:'#565c63',r:'#cf1118',y:'#ffc400',b:'#0a55c4',c:'#d99a1c',o:'#ff6f00',t:'#dcc28a',a:'#4fc0e6',l:'#a3cc12',v:'#008236',m:'#781320',f:'#0b4a2f',i:'#a5d6f2'};
+// Name: Steinfarbe, Schrift, Preisstein, Preisschrift, Symbolbreite, Symbolzeilen (Bitmuster, Basis 36)
+const LOOKS = {
+  'City':['b','w','w','b',14,'s0,y0,2j0,cn3,cn3,cn3,2sc,2sc'],
+  'Star Wars':['k','w','y','k',13,'1s,68,68,6bj,35q,1ks,s8,1ks,1j0,2ry,1ky'],
+  'Super Heroes':['r','w','y','k',10,'v,1q,3g,6w,e6,sc,3c,34,68,5c,74'],
+  'Kingdoms':['f','t','c','k',13,'45x,65b,65b,6bj,6bj,6bj,65b,65b,65b'],
+  'Creator':['o','k','w','k',12,'1e6,1e6,35r,35r,35r,35r,35r'],
+  'Ultra Agents':['a','k','k','w',11,'w,w,6w,78,78,1ev,78,78,6w,w,w'],
+  'Ninjago':['v','w','k','w',11,'w,w,34,34,d8,1hr,d8,34,34,w,w'],
+  'Galaxy Squad':['l','k','m','w',11,'w,34,34,6w,60,60,6w,e4,se,om,w'],
+  'Chima':['i','k','b','w',14,'mo,mo,5di,4qu,546,s0,1ko,1ko,1fc'],
+};
+const sets = typeof SETS === 'undefined' ? [] : SETS;
+const vorhanden = [...new Set(sets.map(s => s.thema))];
+// Unbekannte neue Themen erscheinen grau und ohne Symbol
+const THEMEN = [['Alle','y','k','r','w'],
+  ...Object.keys(LOOKS).filter(n => vorhanden.includes(n)).map(n => [n, ...LOOKS[n]]),
+  ...vorhanden.filter(n => !LOOKS[n]).map(n => [n,'g','k','k','w'])];
+for (const s of sets) s.th = THEMEN.findIndex(t => t[0] === s.thema);
+const mehrzahl = n => n + (n === 1 ? ' Set' : ' Sets');
+$('unter').textContent = sets.length ? sets.length + ' gebrauchte Lego-Sets aus Privatbesitz' : 'sets.js fehlt. Bitte zuerst „python build.py“ ausführen.';
+
+function zeigeDetail(s) {
+  const t = THEMEN[s.th], g = $('detail'), fotos = s.bilder;
+  let n = 0;
+  ['--c','--t','--p','--pt'].forEach((v, i) => g.style.setProperty(v, FARBE[t[i + 1]]));
+  $('d-thema').textContent = t[0];
+  $('d-nr').textContent = s.nr;
+  $('d-name').textContent = s.name;
+  $('d-op').hidden = !s.op;
+  $('d-op').lastElementChild.textContent = s.op + ' €';
+  $('d-zustand').textContent = s.zustand && 'Zustand: ' + s.zustand;
+  $('d-anleitung').textContent = s.anleitung && 'Bauanleitung: ' + s.anleitung;
+  $('d-hinweis').textContent = s.hinweis.charAt(0).toUpperCase() + s.hinweis.slice(1);
+  $('d-preis').textContent = s.vk ? s.vk + ' €' : 'Auf Anfrage';
+  const setze = k => {
+    n = (k + fotos.length) % fotos.length;
+    $('gross').src = fotos[n];
+    $('gross').alt = `${s.name}, Foto ${n + 1} von ${fotos.length}`;
+    $('zaehler').textContent = `${n + 1} / ${fotos.length}`;
+    [...$('leiste').children].forEach((b, i) => {
+      b.setAttribute('aria-current', i === n);
+      if (i === n) b.scrollIntoView({block:'nearest', inline:'nearest'});
+    });
+  };
+  $('leiste').replaceChildren(...fotos.map((f, i) => {
+    const b = document.createElement('button'), m = new Image();
+    b.type = 'button'; m.loading = 'lazy'; m.src = f; m.alt = 'Foto ' + (i + 1);
+    b.append(m); b.onclick = () => setze(i);
+    return b;
+  }));
+  $('blaettern').hidden = $('leiste').hidden = fotos.length < 2;
+  $('gross').hidden = $('zaehler').hidden = !fotos.length;
+  $('ohne').hidden = !!fotos.length;
+  g.showModal();
+  if (fotos.length) setze(0);
+  $('zurueck').onclick = () => setze(n - 1);
+  $('vor').onclick = () => setze(n + 1);
+  g.onkeydown = e => {
+    if (fotos.length > 1 && e.key === 'ArrowLeft') setze(n - 1);
+    if (fotos.length > 1 && e.key === 'ArrowRight') setze(n + 1);
+  };
+}
+$('zu').onclick = () => $('detail').close();
+$('detail').onclick = e => { if (e.target === $('detail')) $('detail').close(); };
+if (KONTAKT_URL) { $('anfragen').href = KONTAKT_URL; $('anfragen').hidden = false; }
+
+function start3D() {
+  const T = THREE, wand = $('wand'), rolle = $('rolle'), seite = $('seite'), suche = $('suche'), knoepfe = $('knoepfe');
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Pixelschrift 5 × 7
+  const SCHRIFT = {0:[14,17,17,17,17,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],3:[30,1,1,14,1,1,30],4:[17,17,17,31,1,1,1],5:[31,16,30,1,1,17,14],6:[14,16,16,30,17,17,14],7:[31,1,2,4,4,4,4],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],S:[15,16,16,14,1,1,30],E:[31,16,16,30,16,16,31],T:[31,4,4,4,4,4,4]};
+
+  // Renderer: grob in Bewegung, scharf in Ruhe
+  const SCHARF = 2;
+  let grob = 1, bilder = 0, zeit = 0, gedrosselt = false;
+  const ren = new T.WebGLRenderer({canvas:$('bild'), antialias:true});
+  ren.setPixelRatio(grob);
+  ren.shadowMap.enabled = true;
+  ren.shadowMap.type = T.PCFSoftShadowMap;
+  // Neutrales Tone-Mapping, damit die Lego-Farben kräftig bleiben
+  T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+    'vec3 CustomToneMapping(vec3 c){c*=toneMappingExposure;float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<.76)return c;float d=.24,n=1.-d*d/(p+d-.76);c*=n/p;float g=1.-1./(.03*(p-n)+1.);return mix(c,vec3(n),g);}');
+  ren.toneMapping = T.CustomToneMapping;
+  ren.toneMappingExposure = .9;
+
+  // Kamera: Ebene z=0 liegt genau auf den CSS-Pixeln
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(), K = 37.5, D = 60, grund = new T.Color();
+  scene.background = grund;
+  { // Studio für Spiegelungen
+    const e = new T.Scene(), leuchte = (w, h, x, y, z, i) => {
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color:new T.Color().setScalar(i), side:2}));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m);
+    };
+    e.add(new T.Mesh(new T.BoxGeometry(90, 90, 90), new T.MeshBasicMaterial({color:new T.Color().setScalar(.3), side:1})));
+    leuchte(70, 9, 0, 43, -12, 9); leuchte(9, 60, -43, 14, 0, 9); leuchte(8, 40, 40, 20, -14, 5); leuchte(80, 30, 0, -30, 34, .55);
+    scene.environment = new T.PMREMGenerator(ren).fromScene(e, .015).texture;
+  }
+  const sonne = new T.DirectionalLight('#fffdfa', 2.9), fuell = new T.DirectionalLight('#fff', 1.1);
+  sonne.castShadow = true;
+  sonne.shadow.mapSize.set(2048, 2048);
+  Object.assign(sonne.shadow.camera, {left:-32, right:32, top:30, bottom:-30, near:1, far:150});
+  sonne.shadow.normalBias = .03;
+  sonne.shadow.bias = -.0004;
+  fuell.position.set(6, 4, 40);
+  const welt = new T.Group();
+  scene.add(sonne, sonne.target, fuell, welt);
+
+  // Bausteine
+  const mat = (c, o) => new T.MeshStandardMaterial({color:c, roughness:.16, envMapIntensity:1, ...o});
+  const merge = gs => {
+    gs = gs.map(g => g.index ? g.toNonIndexed() : g);
+    const o = new T.BufferGeometry();
+    for (const n of Object.keys(gs[0].attributes)) {
+      const a = new Float32Array(gs.reduce((t, g) => t + g.attributes[n].array.length, 0));
+      let i = 0;
+      for (const g of gs) { a.set(g.attributes[n].array, i); i += g.attributes[n].array.length; }
+      o.setAttribute(n, new T.BufferAttribute(a, gs[0].attributes[n].itemSize));
+    }
+    return o;
+  };
+  const platte = (w, h, d, b = .1, seg = 2) => {
+    const s = new T.Shape(), x = w / 2 - b, y = h / 2 - b;
+    s.moveTo(-x + b, -y); s.lineTo(x - b, -y); s.quadraticCurveTo(x, -y, x, -y + b);
+    s.lineTo(x, y - b); s.quadraticCurveTo(x, y, x - b, y);
+    s.lineTo(-x + b, y); s.quadraticCurveTo(-x, y, -x, y - b);
+    s.lineTo(-x, -y + b); s.quadraticCurveTo(-x, -y, -x + b, -y);
+    return new T.ExtrudeGeometry(s, {depth:d - 2 * b, bevelSize:b, bevelThickness:b, bevelSegments:seg, curveSegments:seg}).translate(0, 0, b - d);
+  };
+  const noppe = () => {
+    const L = (...a) => new T.LatheGeometry(a.map(v => new T.Vector2(...v)), 16);
+    const g = merge([L([.3,0],[.3,.175]), L([.3,.175],[.272,.21]), L([.272,.21],[0,.21])]), u = g.attributes.uv, q = g.attributes.position;
+    for (let i = 0; i < u.count; i++) u.setXY(i, q.getY(i) < .01 ? .33 : 0, 0);
+    return g;
+  };
+  const noppen = n => merge([...Array(n)].map((_, i) => noppe().translate(i - (n - 1) / 2, 0, 0)));
+  const kontakt = (() => { // weicher Schatten rund um jede Noppe
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = 128;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128);
+    const g = x.createRadialGradient(64, 64, 37, 64, 64, 62);
+    g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(64, 64, 64, 0, 7); x.arc(64, 64, 37, 0, 7, true); x.fill();
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace; t.offset.set(.5, .5);
+    return t;
+  })();
+  const einer = (d, b) => { // 1×1-Stein mit Noppe
+    const g = platte(.98, .98, d, b, 1), n = g.attributes.normal, u = g.attributes.uv;
+    for (let i = 0; i < u.count; i++) if (Math.abs(n.getZ(i)) < .9) u.setXY(i, 0, 0);
+    return merge([g.rotateX(-Math.PI / 2), noppe()]);
+  };
+
+  let H, U, p, e, C, N, hf, dw, dh, spalten, PY, PZ, y0, feld, buchstaben, suchstein, rueck;
+  let koepfe = [], steine = [], leer = [], B = [], th = 0, vonTh = 0, blende = null, s = 0, wach = 0, last = 0, erste = true, nichts = false;
+  const O = new T.Object3D(), c1 = new T.Color(), c2 = new T.Color(), c3 = new T.Color(), cx = c => c - (C - 1) / 2;
+  const wecke = () => { wach = performance.now() + 600; };
+
+  // Aufdruck als Alpha-Textur, die Farbe kommt vom Material
+  const druck = (w, h, fn) => {
+    const c = document.createElement('canvas'), k = p * SCHARF, x = c.getContext('2d');
+    c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+    x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff';
+    const text = (t, X, Y, z, wt = 500, al = 'left', mx = 99) => {
+      const F = () => { x.font = wt >= 700 ? `800 ${z * k * .84}px Unbounded,sans-serif` : `${wt} ${z * k}px Outfit,sans-serif`; };
+      F();
+      const wd = x.measureText(t).width / k;
+      if (wd > mx) { z *= mx / wd; F(); }
+      x.textAlign = al;
+      x.fillText(t, X * k, Y * k);
+      return x.measureText(t).width / k;
+    };
+    fn(text, (X, Y, W, Hh) => x.fillRect(X * k, Y * k, W * k, Hh * k));
+    const t = new T.CanvasTexture(c);
+    t.generateMipmaps = false; t.minFilter = T.LinearFilter;
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), mat('#fff', {alphaMap:t, transparent:true, roughness:.4}));
+    m.position.z = .02; m.receiveShadow = true;
+    return m;
+  };
+  const umbruch = (t, n) => {
+    const o = [''];
+    t.split(' ').forEach(w => { (o[o.length - 1] + w).length > n ? o.push(w + ' ') : o[o.length - 1] += w + ' '; });
+    return o.map(x => x.trim()).filter(Boolean);
+  };
+  const kurz = d => !d.zustand.startsWith('Komplett') ? d.zustand : d.anleitung === 'Fehlt' ? 'Anleitung fehlt' : 'Komplett';
+
+  const lader = new T.TextureLoader(), texturen = {};
+  function foto(d, m, asp) {
+    if (!d.mini) return;
+    const setze = t => {
+      const a = t.image.width / t.image.height;
+      if (a > asp) { t.repeat.x = asp / a; t.offset.x = (1 - asp / a) / 2; } else { t.repeat.y = a / asp; t.offset.y = (1 - a / asp) / 2; }
+      m.material.map = t; m.material.color.set('#fff'); m.material.needsUpdate = true; wecke();
+    };
+    if (texturen[d.nr]) return setze(texturen[d.nr]);
+    lader.load(d.mini, t => { t.colorSpace = T.SRGBColorSpace; texturen[d.nr] = t; setze(t); });
+  }
+
+  function add(g, m, x, y, z, o = welt) {
+    const a = new T.Mesh(g, m);
+    a.position.set(x, y, z); a.castShadow = a.receiveShadow = true; o.add(a);
+    return a;
+  }
+  function knopf(text, klick, an, aus) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = text; b.onclick = klick;
+    b.onmouseenter = b.onfocus = () => { an(); wecke(); };
+    b.onmouseleave = b.onblur = () => { aus(); wecke(); };
+    knoepfe.append(b);
+    return b;
+  }
+
+  function baue() {
+    welt.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.alphaMap?.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); } });
+    welt.clear(); koepfe = []; steine = []; B = []; knoepfe.textContent = ''; vonTh = th; blende = null;
+    const W = wand.clientWidth; H = wand.clientHeight;
+    ren.setSize(W, H, false);
+    U = W >= 560 ? 2 * Math.round(Math.min(60, Math.max(36, W / 19.5)) / 2) : 40; // Seitenbreite in Noppen
+    wand.classList.toggle('sm', W < 560);
+    p = W / U; e = Math.max(1, 17 / p);
+    spalten = Math.max(1, Math.floor(U / (17.6 * e)));
+    const je = [10,5,4,3,2].find(n => U / n >= 5.9 * e), reihen = Math.ceil(THEMEN.length / je);
+    PZ = -(reihen + 1); hf = W < 560 ? 29 : 16.5;
+    PY = K - (hf + K) / (D / (D - PZ));
+    N = Math.min(34, Math.ceil(D * ((K - PY) / K - 1) + PZ) + 1);
+    C = 2 * Math.ceil((U / 2 + 2) * (D - PZ + N) / D);
+
+    // Noppenplatte im Kopf (unbewegt)
+    feld = new T.InstancedMesh(einer(1.6, .035), mat('#fff', {map:kontakt}), C * N);
+    buchstaben = new T.InstancedMesh(einer(1.2, .05), mat('#fff', {map:kontakt, roughness:.22}), 420);
+    for (const m of [feld, buchstaben]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; welt.add(m); }
+    for (let i = 0; i < C * N; i++) {
+      O.position.set(cx(i % C), PY, PZ - .5 - (i / C | 0));
+      O.rotation.set(((i * 31) % 17 - 8) * .0011, 0, ((i * 53) % 19 - 9) * .0011);
+      O.updateMatrix(); feld.setMatrixAt(i, O.matrix);
+    }
+
+    // Suchstein
+    let y = PY - .9;
+    suchstein = mat('#fff');
+    add(platte(U + 8, 3 * e, 3, .12), suchstein, 0, y - 1.5 * e, -reihen);
+    add(noppen(U + 8), suchstein, 0, y, -reihen - .5);
+    koepfe.push({el:$('lupe'), x:-U / 2 + 1.2 + .8 * e, y:y - 1.5 * e, z:-reihen, w:1.5 * e, h:1.6 * e}, {el:suche, x:0, y:y - 1.5 * e, z:-reihen, w:U - 1.2, h:3 * e}, {el:$('anzahl'), x:U / 2 - 6.6, y:y - 1.5 * e, z:-reihen, w:11, h:1});
+    y -= 3 * e;
+
+    // Themensteine
+    const bh = 2.4 * e;
+    for (let r = 0; r < reihen; r++) {
+      const n = Math.min(je, THEMEN.length - r * je), z = -(reihen - 1 - r), w = U * (D - z) / D / n;
+      for (let j = 0; j < n; j++) {
+        const i = r * je + j, t = THEMEN[i], g = new T.Group(), m = mat(FARBE[t[1]]), X = w * (j + .5 - n / 2);
+        const anz = i ? sets.filter(a => a.th === i).length : sets.length;
+        g.position.set(X, y - bh / 2, z); welt.add(g);
+        add(platte(w - .08, bh, 2.4, .1), m, 0, 0, 0, g);
+        add(noppen(Math.floor(w)), m, 0, bh / 2, -.5, g);
+        const k = druck(w, bh, tx => tx(t[0] + '  ' + anz, w / 2, bh / 2 + .29 * e, .84 * e, 500, 'center', w - .7));
+        k.material.color.set(FARBE[t[2]]); g.add(k);
+        const kopf = {x:X, y:y - bh / 2, z, w:w - .1, h:bh, g, i, vor:0};
+        kopf.el = knopf(`${t[0]}, ${mehrzahl(anz)}`, () => waehle(i), () => { kopf.vor = .5; }, () => { kopf.vor = 0; });
+        kopf.el.setAttribute('aria-pressed', i === th);
+        koepfe.push(kopf);
+      }
+      y -= bh;
+    }
+
+    // Ein Stein je Set
+    y0 = y - .45; dw = (U - .4 - .22 * (spalten - 1)) / spalten; dh = 9.8 * e;
+    const nw = 4.9 * e, nh = 8.2 * e, nx = -dw / 2 + .8 * e + nw / 2, tx0 = 6.6 * e;
+    const hw = 6.4 * e, hh = 1.75 * e, hx = -dw / 2 + tx0 + hw / 2, hy = dh / 2 - 6.85 * e - hh / 2;
+    const G = {stein:platte(dw, dh, 2.4, .12), rahmen:platte(nw, nh, .6, .08), reihe:noppen(Math.floor(dw)), preis:platte(hw, hh, 1.6, .12), preisNoppen:noppen(Math.floor(hw))};
+    const weiss = mat('#fff', {roughness:.5});
+    sets.forEach((d, ix) => {
+      const t = THEMEN[d.th], g = new T.Group(), m = mat(FARBE[t[1]]), mp = mat(FARBE[t[3]]);
+      add(G.stein, m, 0, 0, 0, g); add(G.reihe, m, 0, dh / 2, -.5, g);
+      add(G.rahmen, weiss, nx, 0, .3, g);
+      const a = nw - .5 * e, b = nh - .5 * e;
+      const ph = add(new T.PlaneGeometry(a, b), new T.MeshBasicMaterial({color:'#d5d5d2', toneMapped:false}), nx, 0, .33, g);
+      ph.castShadow = false; foto(d, ph, a / b);
+      const k = druck(dw, dh, (tx, balken) => {
+        tx(d.nr, tx0 - .1 * e, 3.05 * e, 3.15 * e, 800, 'left', dw - tx0 - .75 * e);
+        const L = umbruch(d.name, Math.floor((dw / e - 7) / .5)).slice(0, 2);
+        L.forEach((l, i) => tx(l, tx0, (4.35 + i * 1.02) * e, .86 * e, 500, 'left', dw - tx0 - .5 * e));
+        if (d.op) {
+          const Y = (4.4 + L.length * 1.02) * e, a = tx('Originalpreis ', tx0, Y, .76 * e, 400), b = tx(d.op + ' €', tx0 + a, Y, .76 * e, 400);
+          balken(tx0 + a, Y - .28 * e, b, .07 * e);
+        }
+        const z = umbruch(kurz(d), 10), n = d.bilder.length;
+        [...z, n ? n + (n > 1 ? ' Fotos' : ' Foto') : 'Foto folgt'].forEach((l, i, a) => tx(l, tx0 + hw + .55 * e, (9.2 - (a.length - 1 - i) * .92) * e, .78 * e, i < z.length ? 500 : 400, 'left', dw - tx0 - hw - .9 * e));
+      });
+      k.material.color.set(FARBE[t[2]]); g.add(k);
+      add(G.preis, mp, hx, hy, 1, g); add(G.preisNoppen, mp, hx, hy + hh / 2, .5, g);
+      const pk = druck(hw, hh, tx => tx(d.vk ? d.vk + ' €' : 'Auf Anfrage', hw / 2, hh / 2 + (d.vk ? .44 : .32) * e, (d.vk ? 1.18 : .9) * e, 800, 'center', hw - .9 * e));
+      pk.material.color.set(FARBE[t[4]]); pk.position.set(hx, hy, 1.02); g.add(pk);
+      const o = {d, g, m, z:0, vz:0, x:0, y:0, tx:0, ty:0, an:false, warte:0, neu:!erste};
+      o.b = knopf(`${d.nr} ${d.name}, ${t[0]}, ${d.vk ? d.vk + ' Euro' : 'Preis auf Anfrage'}`, () => zeigeDetail(d), () => m.emissive.setScalar(.07), () => m.emissive.setScalar(0));
+      welt.add(g); steine.push(o);
+    });
+    leer = [...Array(8)].map(() => {
+      const g = new T.Group(), m = mat('#fff');
+      add(G.stein, m, 0, 0, 0, g); add(G.reihe, m, 0, dh / 2, -.5, g); welt.add(g);
+      return {g, m};
+    });
+    rueck = mat('#fff', {roughness:.9, envMapIntensity:.3});
+    add(new T.PlaneGeometry(U + 20, 4000), rueck, 0, y0 - 1996, -9.2).castShadow = false;
+    filtere(); faerbe(1); schreibe(!erste); erste = false; wecke();
+  }
+
+  // Kopf und leere Steine in die Themenfarbe überblenden
+  function faerbe(f) {
+    const a = THEMEN[vonTh], b = THEMEN[th], n = f < .5 ? a : b;
+    c1.set(FARBE[a[1]]).lerp(c2.set(FARBE[b[1]]), f);
+    for (let i = 0; i < C * N; i++) feld.setColorAt(i, c3.copy(c1).multiplyScalar(1 + ((i * 7919) % 13 - 6) * .004));
+    feld.instanceColor.needsUpdate = true;
+    for (const w of leer) w.m.color.copy(c1).multiplyScalar(.9);
+    rueck.color.copy(c1).multiplyScalar(.16); grund.copy(c1);
+    suchstein.color.set(FARBE[a[2]]).lerp(c2.set(FARBE[b[2]]), f);
+    wand.style.setProperty('--i', FARBE[n[2]]); wand.style.setProperty('--b', FARBE[n[1]]); wand.style.setProperty('--w', '#' + grund.getHexString());
+  }
+
+  function filtere() {
+    const treffer = steine.filter(o => (!th || o.d.th === th) && o.d.nr.includes(suche.value));
+    const ort = i => [-U / 2 + .2 + dw / 2 + (i % spalten) * (dw + .22), y0 - dh / 2 - (i / spalten | 0) * (dh + .22)];
+    for (const o of steine) {
+      const i = treffer.indexOf(o), an = i >= 0;
+      if (an) {
+        [o.tx, o.ty] = ort(i);
+        if (!o.an) {
+          o.x = o.tx; o.y = o.ty;
+          if (!ruhig && !o.neu) { o.y += 6; o.z = 2.5; o.warte = (erste ? .35 : 0) + i * .04; }
+        }
+      }
+      o.b.hidden = !an; o.an = an; o.neu = false;
+    }
+    const zeilen = Math.max(spalten > 1 ? 2 : 3, Math.ceil(treffer.length / spalten));
+    leer.forEach((k, j) => { const n = treffer.length + j; k.g.visible = n < zeilen * spalten; k.g.position.set(...ort(n), 0); });
+    seite.style.height = Math.max(H, -(y0 - zeilen * (dh + .22) - 2.6) * p) + 'px';
+    $('anzahl').textContent = treffer.length ? mehrzahl(treffer.length) : 'Kein Treffer';
+    nichts = !treffer.length;
+  }
+
+  // Steine auf der Platte: Anzahl, Suchnummer oder Themensymbol
+  function schreibe(sofort = false) {
+    sofort ||= ruhig;
+    const v = suche.value, gl = [], wort = x => [...x].forEach(c => gl.push(c === ' ' ? [2, [0]] : [5, SCHRIFT[c]]));
+    if (v) wort(v);
+    else if (th) {
+      if (THEMEN[th][5]) gl.push([THEMEN[th][5], THEMEN[th][6].split(',').map(v => parseInt(v, 36))], [2, [0]]);
+      wort('' + sets.filter(a => a.th === th).length);
+    } else wort(sets.length + ' SETS');
+    let c0 = Math.round((C - gl.reduce((a, g) => a + g[0] + 1, -1)) / 2), nr = 0;
+    const soll = new Map(), R = () => Math.random() - .5;
+    for (const [breite, zeilen] of gl) {
+      const farbe = nichts ? 'd' : th ? THEMEN[th][3] : 'rbvwrbv'[nr++ % 7];
+      zeilen.forEach((b, r) => { for (let i = 0; i < breite; i++) if (b >> (breite - 1 - i) & 1) soll.set(c0 + i + (3 + zeilen.length - 1 - r) * C, farbe); });
+      c0 += breite + 1;
+    }
+    for (const b of B) if (b.s < 2) {
+      if (soll.get(b.i) === b.farbe) soll.delete(b.i);
+      else Object.assign(b, {s:2, t:0, vx:R() * 16, vy:15 + R() * 12, vz:20 + R() * 16, wx:R() * 14, wz:R() * 14});
+    }
+    if (ruhig) B = B.filter(b => b.s < 2);
+    for (const [i, farbe] of soll) B.push({i, farbe, x:cx(i % C), z:PZ - .5 - (i / C | 0), y:sofort ? PY + 1.2 : PY + 18 + Math.random() * 5, vy:0, rx:0, rz:0, s:sofort ? 1 : 0, t:-(i % C) * .011 - Math.random() * .12 - (erste ? .6 : 0)});
+    wecke();
+  }
+
+  function waehle(i, sucheBehalten) {
+    if (i === th && !suche.value) return;
+    vonTh = th; th = i;
+    if (!sucheBehalten) suche.value = '';
+    koepfe.forEach(h => h.g && h.el.setAttribute('aria-pressed', h.i === i));
+    filtere(); schreibe();
+    if (ruhig) faerbe(1); else blende = 0;
+    wecke();
+  }
+  suche.oninput = () => {
+    suche.value = suche.value.replace(/\D/g, '');
+    if (th && suche.value) return waehle(0, true);
+    filtere(); schreibe();
+  };
+
+  function kamera() {
+    const oben = -s / p, unten = -(s + H) / p, yc = oben + K, n = 8, k = n / D, mitte = Math.round((oben + unten) / 2);
+    cam.position.set(0, yc, D); cam.updateMatrixWorld();
+    cam.projectionMatrix.makePerspective(-U / 2 * k, U / 2 * k, (oben - yc) * k, (unten - yc) * k, n, 170);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    sonne.target.position.set(0, mitte, -8); sonne.position.set(-24, mitte + 27, 17);
+    // Unsichtbare HTML-Knöpfe exakt über die 3D-Steine legen
+    const lege = (el, X, Y, z, W, Hh) => {
+      const f = D / (D - z), w = W * f * p, h = Hh * f * p;
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      el.style.transform = `translate(${(X * f + U / 2) * p - w / 2}px,${-(yc + (Y - yc) * f) * p - h / 2}px)`;
+    };
+    for (const h of koepfe) lege(h.el, h.x, h.y, h.g ? h.g.position.z : h.z, h.w, h.h);
+    for (const o of steine) if (o.an) lege(o.b, o.tx, o.ty, 0, dw, dh);
+  }
+
+  function tick(jetzt) {
+    const roh = jetzt - last, dt = Math.min(.032, roh / 1e3 || .016);
+    last = jetzt;
+    if (roh > 300) wach += roh; // nach einem langen Frame nicht mitten in der Animation einschlafen
+    if (jetzt < wach && roh < 100) { // Auflösung in Bewegung an die Grafikkarte anpassen
+      zeit += roh;
+      if (++bilder === 60) {
+        const a = zeit / 60;
+        if (a < 18 && !gedrosselt && grob < 2) grob += .5; else if (a > 24 && grob > 1) { grob -= .5; gedrosselt = true; }
+        bilder = zeit = 0;
+      }
+    }
+    if (!feld) return;
+    s = rolle.scrollTop;
+    if (jetzt > wach) {
+      if (ren.getPixelRatio() !== SCHARF) { ren.setPixelRatio(SCHARF); kamera(); ren.render(scene, cam); }
+      return;
+    }
+    if (ren.getPixelRatio() !== grob) ren.setPixelRatio(grob);
+    if (blende !== null) { blende = Math.min(1, blende + dt * 3); faerbe(blende); if (blende === 1) { blende = null; vonTh = th; } wecke(); }
+
+    B = B.filter(b => b.t < 2.4);
+    let n = 0;
+    for (const b of B) {
+      if (b.s === 0) {
+        b.t += dt; wecke();
+        if (b.t > 0) {
+          b.vy -= 95 * dt; b.y += b.vy * dt;
+          if (b.y <= PY + 1.2) { b.y = PY + 1.2; if (b.vy < -9) b.vy *= -.2; else { b.s = 1; b.t = 0; } }
+        }
+      } else if (b.s === 2) {
+        b.t += dt; b.vy -= 60 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.rx += b.wx * dt; b.rz += b.wz * dt; wecke();
+      }
+      if (n < 420 && !(b.s === 0 && b.t <= 0)) {
+        O.position.set(b.x, b.y, b.z); O.rotation.set(b.rx, 0, b.rz); O.updateMatrix();
+        buchstaben.setMatrixAt(n, O.matrix); buchstaben.setColorAt(n, c1.set(FARBE[b.farbe])); n++;
+      }
+    }
+    buchstaben.count = n; buchstaben.instanceMatrix.needsUpdate = true;
+    if (buchstaben.instanceColor) buchstaben.instanceColor.needsUpdate = true;
+
+    for (const h of koepfe) if (h.g) {
+      const d = h.z + (h.i === th ? -.55 : h.vor) - h.g.position.z;
+      h.g.position.z += ruhig ? d : d * Math.min(1, dt * 14);
+      if (Math.abs(d) > .01) wecke();
+    }
+    const vo = -s / p + 3, vu = -(s + H) / p - 3;
+    for (const o of steine) {
+      if (o.warte > 0) { o.warte -= dt; wecke(); }
+      else {
+        o.vz += (-o.z * 150 - o.vz * 21) * dt; o.z += o.vz * dt;
+        if (o.z < 0) { o.z = 0; o.vz *= -.25; }
+        const f = ruhig ? 1 : Math.min(1, dt * 12);
+        o.x += (o.tx - o.x) * f; o.y += (o.ty - o.y) * f;
+        if (Math.abs(o.vz) + Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > .01) wecke();
+      }
+      o.g.position.set(o.x, o.y, o.z);
+      o.g.visible = o.an && o.warte <= 0 && o.y - dh / 2 < vo && o.y + dh / 2 > vu - 8;
+    }
+    feld.visible = buchstaben.visible = s / p < hf + 10;
+    kamera(); ren.render(scene, cam);
+  }
+
+  rolle.onscroll = wecke;
+  let rw = 0, rh = 0, rt;
+  new ResizeObserver(() => {
+    if (!wand.clientWidth || wand.clientWidth === rw && wand.clientHeight === rh) return;
+    clearTimeout(rt);
+    const los = () => { rw = wand.clientWidth; rh = wand.clientHeight; baue(); };
+    rw ? rt = setTimeout(los, 250) : los();
+  }).observe(wand);
+  const schleife = n => { requestAnimationFrame(schleife); tick(n); };
+  requestAnimationFrame(schleife);
+}
+
+function zeigeListe() { // ohne WebGL
+  $('wand').hidden = true;
+  const l = $('liste'), h = document.createElement('h1'), f = document.querySelector('.fuss').cloneNode(true);
+  h.textContent = mehrzahl(sets.length) + ' zu verkaufen'; f.className = '';
+  l.append(h, ...sets.map(s => {
+    const b = document.createElement('button'), t = THEMEN[s.th];
+    b.type = 'button'; b.style.background = FARBE[t[1]]; b.style.color = FARBE[t[2]];
+    b.textContent = `${s.nr} ${s.name} · ${s.vk ? s.vk + ' €' : 'Auf Anfrage'}`;
+    b.onclick = () => zeigeDetail(s);
+    return b;
+  }), f);
+  l.hidden = false;
+}
+
+if (sets.length) Promise.all(['800 40px Unbounded', '500 20px Outfit', '400 20px Outfit'].map(f => document.fonts.load(f, '09aäß€')))
+  .catch(() => {}).then(() => { try { start3D(); } catch (x) { console.error(x); zeigeListe(); } });
+</script>
+</body>
+</html>

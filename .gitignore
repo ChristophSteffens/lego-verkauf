@@ -1,0 +1,5 @@
+local_config.json
+website/sets.js
+website/images/
+__pycache__/
+.claude/
