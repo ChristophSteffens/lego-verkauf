@@ -46,7 +46,7 @@ def drive_bilder(ordner):
     for fid, name in re.findall(r'id="entry-([\w-]+)".*?flip-entry-title">(.*?)</div>', seite, re.S):
         name = html.unescape(name)
         if re.search(r"\.(jpe?g|png|webp)$", name, re.I):
-            if name not in WEGLASSEN:
+            if name not in WEGLASSEN and "(klein)" not in name.lower():
                 yield name, fid
         elif "." not in name and not name.startswith("Lego "):  # die beiden Tabellen heißen "Lego …"
             yield from drive_bilder(fid)
